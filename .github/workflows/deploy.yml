@@ -17,6 +17,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install esbuild
+        run: npm install --no-save esbuild
+
       - name: Build plugin for Revenge/Vendetta
         run: |
           mkdir -p dist/template
