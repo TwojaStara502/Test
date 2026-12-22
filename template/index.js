@@ -127,3 +127,4 @@ var plugin = (() => {
   };
   return __toCommonJS(index_exports);
 })();
+plugin.default;
