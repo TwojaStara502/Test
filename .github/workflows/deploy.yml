@@ -20,55 +20,8 @@ jobs:
       - name: Install esbuild
         run: npm install --no-save esbuild
 
-      - name: Build plugin for Revenge/Vendetta
-        run: |
-          mkdir -p dist/template
-          node -e '
-            const esbuild = require("esbuild");
-            const fs = require("fs");
-            const crypto = require("crypto");
-
-            const vendettaPlugin = {
-              name: "vendetta",
-              setup(build) {
-                build.onResolve({ filter: /^@vendetta\// }, args => ({
-                  path: args.path.slice(10).replace(/\//g, "."),
-                  namespace: "vendetta"
-                }));
-                build.onLoad({ filter: /.*/, namespace: "vendetta" }, args => ({
-                  contents: `module.exports = vendetta.${args.path};`,
-                  loader: "js"
-                }));
-                build.onResolve({ filter: /^(react|react-native)$/ }, args => ({
-                  path: args.path,
-                  namespace: "rn"
-                }));
-                build.onLoad({ filter: /.*/, namespace: "rn" }, args => ({
-                  contents: args.path === "react"
-                    ? "module.exports = vendetta.metro.common.React;"
-                    : "module.exports = vendetta.metro.common.ReactNative;",
-                  loader: "js"
-                }));
-              }
-            };
-
-            esbuild.buildSync({
-              entryPoints: ["plugins/template/src/index.ts"],
-              bundle: true,
-              format: "iife",
-              globalName: "plugin",
-              footer: { js: "plugin.default;" },
-              plugins: [vendettaPlugin],
-              outfile: "dist/template/index.js"
-            });
-
-            const code = fs.readFileSync("dist/template/index.js");
-            const hash = crypto.createHash("sha256").update(code).digest("hex");
-            const m = JSON.parse(fs.readFileSync("plugins/template/manifest.json", "utf8"));
-            m.main = "index.js";
-            m.hash = hash;
-            fs.writeFileSync("dist/template/manifest.json", JSON.stringify(m, null, 2));
-          '
+      - name: Run build script
+        run: node build.js
 
       - name: Deploy to builds branch
         uses: peaceiris/actions-gh-pages@v4
