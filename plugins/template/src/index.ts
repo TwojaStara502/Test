@@ -7,19 +7,17 @@ import { getAssetIDByName } from "@vendetta/ui/assets";
 import { Forms } from "@vendetta/ui/components";
 import { showToast } from "@vendetta/ui/toasts";
 
-const { FormRow, FormSwitchRow, FormSection } = Forms;
+const { FormRow, FormSwitchRow, FormSection } = Forms as any;
 
-// Domyślne ustawienia
-storage.hiddenIds ??= [];
-storage.showMenuOption ??= false; // Domyślnie opcja w menu jest ukryta
+(storage as any).hiddenIds ??= [];
+(storage as any).showMenuOption ??= false;
 
 const FluxDispatcher = findByProps("dispatch", "subscribe");
 const ActionSheet = findByProps("openLazy", "hideActionSheet");
 
-let patches = [];
+let patches: (() => void)[] = [];
 
-// Natychmiastowe usunięcie elementu z aktualnego widoku czatu
-function removeMessageFromView(channelId, messageId) {
+function removeMessageFromView(channelId: string, messageId: string) {
     FluxDispatcher.dispatch({
         type: "MESSAGE_DELETE",
         channelId: channelId,
@@ -28,7 +26,6 @@ function removeMessageFromView(channelId, messageId) {
     });
 }
 
-// Ekran ustawień zawierający wyłącznie jeden przełącznik
 function Settings() {
     useProxy(storage);
 
@@ -41,9 +38,9 @@ function Settings() {
             leading: React.createElement(FormRow.Icon, {
                 source: getAssetIDByName("ic_eye_slash")
             }),
-            value: storage.showMenuOption,
-            onValueChange: (val) => {
-                storage.showMenuOption = val;
+            value: (storage as any).showMenuOption,
+            onValueChange: (val: boolean) => {
+                (storage as any).showMenuOption = val;
             }
         })
     );
@@ -51,14 +48,13 @@ function Settings() {
 
 export default {
     onLoad() {
-        // 1. Dodawanie przycisku do menu tylko wtedy, gdy przełącznik w ustawieniach jest włączony
         patches.push(
-            before("openLazy", ActionSheet, ([component, key, args]) => {
+            before("openLazy", ActionSheet, ([component, key, args]: any[]) => {
                 if (key !== "MessageLongPressActionSheet") return;
-                if (!storage.showMenuOption) return;
+                if (!(storage as any).showMenuOption) return;
 
-                component.then((instance) => {
-                    const unpatchSheet = after("default", instance, (_, res) => {
+                component.then((instance: any) => {
+                    const unpatchSheet = after("default", instance, (_: any, res: any) => {
                         React.useEffect(() => () => unpatchSheet(), []);
 
                         const message = args?.message;
@@ -67,7 +63,7 @@ export default {
                         const buttons = res?.props?.children?.props?.children?.props?.children;
                         if (!Array.isArray(buttons)) return;
 
-                        if (buttons.some(b => b?.key === "hide-locally-btn")) return;
+                        if (buttons.some((b: any) => b?.key === "hide-locally-btn")) return;
 
                         buttons.push(
                             React.createElement(FormRow, {
@@ -77,8 +73,8 @@ export default {
                                     source: getAssetIDByName("ic_eye_slash")
                                 }),
                                 onPress: () => {
-                                    if (!storage.hiddenIds.includes(message.id)) {
-                                        storage.hiddenIds.push(message.id);
+                                    if (!(storage as any).hiddenIds.includes(message.id)) {
+                                        (storage as any).hiddenIds.push(message.id);
                                     }
 
                                     removeMessageFromView(message.channel_id, message.id);
@@ -92,19 +88,18 @@ export default {
             })
         );
 
-        // 2. Filtrowanie ukrytych wiadomości i połączeń cały czas w tle
         patches.push(
-            before("dispatch", FluxDispatcher, ([event]) => {
+            before("dispatch", FluxDispatcher, ([event]: any[]) => {
                 if (!event) return;
 
                 if (event.type === "LOAD_MESSAGES_SUCCESS" && Array.isArray(event.messages)) {
                     event.messages = event.messages.filter(
-                        (msg) => !storage.hiddenIds.includes(msg.id)
+                        (msg: any) => !(storage as any).hiddenIds.includes(msg.id)
                     );
                 }
 
                 if (event.type === "MESSAGE_UPDATE" && event.message) {
-                    if (storage.hiddenIds.includes(event.message.id)) {
+                    if ((storage as any).hiddenIds.includes(event.message.id)) {
                         event.type = "NOOP_IGNORED_UPDATE";
                     }
                 }
