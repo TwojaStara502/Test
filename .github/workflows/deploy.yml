@@ -17,9 +17,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install esbuild
-        run: npm install --no-save esbuild
-
       - name: Run build script
         run: node build.js
 
