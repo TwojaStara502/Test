@@ -10,8 +10,8 @@
 
     const { FormRow, FormSwitchRow, FormSection } = Forms;
 
-    storage.hiddenIds ??= [];
-    storage.showMenuOption ??= false;
+    if (!storage.hiddenIds) storage.hiddenIds = [];
+    if (typeof storage.showMenuOption !== "boolean") storage.showMenuOption = false;
 
     const FluxDispatcher = findByProps("dispatch", "subscribe");
     const ActionSheet = findByProps("openLazy", "hideActionSheet");
@@ -64,7 +64,7 @@
                             const buttons = res?.props?.children?.props?.children?.props?.children;
                             if (!Array.isArray(buttons)) return;
 
-                            if (buttons.some((b) => b?.key === "hide-locally-btn")) return;
+                            if (buttons.some((b) => b && b.key === "hide-locally-btn")) return;
 
                             buttons.push(
                                 React.createElement(FormRow, {
