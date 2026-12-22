@@ -9,5 +9,6 @@
   "main": "index.js",
   "vendetta": {
     "icon": "ic_eye_slash"
-  }
+  },
+  "hash": "f9c0cfd8e14e5f8514371d561b2ef20d694702ba71dd55a757b099476966d66e"
 }
