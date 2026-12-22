@@ -17,14 +17,18 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build plugin with esbuild
+      - name: Build plugin with esbuild and SHA-256 hash
         run: |
           mkdir -p dist/template
           npx esbuild plugins/template/src/index.ts --bundle --format=iife --global-name=plugin "--external:react" "--external:react-native" "--external:@vendetta/*" "--footer:js=plugin.default;" --outfile=dist/template/index.js
           node -e '
             const fs = require("fs");
+            const crypto = require("crypto");
+            const code = fs.readFileSync("dist/template/index.js");
+            const hash = crypto.createHash("sha256").update(code).digest("hex");
             const m = JSON.parse(fs.readFileSync("plugins/template/manifest.json", "utf8"));
             m.main = "index.js";
+            m.hash = hash;
             fs.writeFileSync("dist/template/manifest.json", JSON.stringify(m, null, 2));
           '
 
