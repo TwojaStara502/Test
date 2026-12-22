@@ -70,8 +70,8 @@ const pluginCode = `(() => {
             FormSection,
             { title: "Ustawienia" },
             React.createElement(FormSwitchRow, {
-                label: "Pokaż opcje ukrywania w menu",
-                subLabel: "Dodaje przyciski do menu po przytrzymaniu wiadomości.",
+                label: "Pokaz opcje Ukryj lokalnie w menu",
+                subLabel: "Dodaje przyciski do menu po przytrzymaniu wiadomosci.",
                 leading: React.createElement(FormRow.Icon, {
                     source: getAssetIDByName("ic_eye_slash")
                 }),
@@ -108,7 +108,7 @@ const pluginCode = `(() => {
                             buttons.push(
                                 React.createElement(FormRow, {
                                     key: "hide-locally-btn",
-                                    label: "Ukryj tę wiadomość lokalnie",
+                                    label: "Ukryj lokalnie",
                                     leading: React.createElement(FormRow.Icon, {
                                         source: getAssetIDByName("ic_eye_slash")
                                     }),
@@ -119,12 +119,12 @@ const pluginCode = `(() => {
 
                                         removeMessageFromView(message.channel_id, message.id);
                                         ActionSheet.hideActionSheet();
-                                        showToast("Ukryto wiadomość lokalnie", getAssetIDByName("Check"));
+                                        showToast("Ukryto lokalnie", getAssetIDByName("Check"));
                                     }
                                 }),
                                 React.createElement(FormRow, {
                                     key: "hide-nearest-call-btn",
-                                    label: "ukryj sąsiada",
+                                    label: "ukryj sasiada",
                                     leading: React.createElement(FormRow.Icon, {
                                         source: getAssetIDByName("ic_call_24px")
                                     }),
@@ -132,9 +132,9 @@ const pluginCode = `(() => {
                                         const hidden = hideNearestCall(message.channel_id, message.id);
                                         ActionSheet.hideActionSheet();
                                         if (hidden) {
-                                            showToast("Ukryto wpis o połączeniu", getAssetIDByName("Check"));
+                                            showToast("Ukryto wpis o polaczeniu", getAssetIDByName("Check"));
                                         } else {
-                                            showToast("Nie znaleziono calla w pobliżu", getAssetIDByName("ic_close_16px"));
+                                            showToast("Nie znaleziono calla w poblizu", getAssetIDByName("ic_close_16px"));
                                         }
                                     }
                                 })
@@ -172,12 +172,12 @@ const pluginCode = `(() => {
     };
 })();`;
 
-fs.writeFileSync("dist/template/index.js", pluginCode);
+fs.writeFileSync("dist/template/index.js", pluginCode, "utf8");
 
-const hash = crypto.createHash("sha256").update(pluginCode).digest("hex");
+const hash = crypto.createHash("sha256").update(pluginCode, "utf8").digest("hex");
 const manifest = {
     name: "SelectiveLocalHider",
-    description: "Ukrywa wybrane wiadomości tekstowe oraz wpisy o połączeniach głosowych.",
+    description: "Ukrywa wybrane wiadomosci tekstowe oraz wpisy o polaczeniach glosowych.",
     authors: [{ name: "CustomDev" }],
     main: "index.js",
     hash: hash,
@@ -186,5 +186,5 @@ const manifest = {
     }
 };
 
-fs.writeFileSync("dist/template/manifest.json", JSON.stringify(manifest, null, 2));
+fs.writeFileSync("dist/template/manifest.json", JSON.stringify(manifest, null, 2), "utf8");
 console.log("Gotowe!");
