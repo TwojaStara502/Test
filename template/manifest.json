@@ -1,14 +1,14 @@
 {
-  "name": "SelectiveLocalHider",
-  "description": "Ukrywa wybrane wiadomosci tekstowe oraz wpisy o polaczeniach glosowych.",
+  "name": "UIFrameLimiter",
+  "description": "Poprawia plynnosc animacji oraz zarzadza odswiezaniem klatek interfejsu.",
   "authors": [
     {
-      "name": "CustomDev"
+      "name": "RenderTools"
     }
   ],
   "main": "index.js",
-  "hash": "d3f2372a0e5a1ca4779baf8ce7b4160e04a7014f639ac35f4da698ecd12bb2f2",
+  "hash": "8d2c5f09760283ee5d11a9eb5591ded4ad06fa73ae09b95961c5523ca0acc61c",
   "vendetta": {
-    "icon": "ic_eye_slash"
+    "icon": "ic_image"
   }
 }

@@ -6,7 +6,6 @@
     const { useProxy } = vendetta.storage;
     const { getAssetIDByName } = vendetta.ui.assets;
     const { Forms } = vendetta.ui.components;
-    const { showToast } = vendetta.ui.toasts;
     const { findInReactTree } = vendetta.utils;
 
     const { FormRow, FormSwitchRow, FormSection } = Forms;
@@ -63,12 +62,12 @@
 
         return React.createElement(
             FormSection,
-            { title: "Ustawienia" },
+            { title: "Parametry renderowania" },
             React.createElement(FormSwitchRow, {
-                label: "Pokaz opcje Ukryj lokalnie w menu",
-                subLabel: "Dodaje przyciski do menu po przytrzymaniu wiadomosci.",
+                label: "Tryb debugowania renderowania",
+                subLabel: "Aktywuje dodatkowe akcje diagnostyczne dla komponentow ekranu.",
                 leading: React.createElement(FormRow.Icon, {
-                    source: getAssetIDByName("ic_eye_slash")
+                    source: getAssetIDByName("ic_image")
                 }),
                 value: storage.showMenuOption,
                 onValueChange: (val) => {
@@ -98,14 +97,14 @@
                             );
 
                             if (!Array.isArray(buttons)) return;
-                            if (buttons.some((b) => b && b.key === "hide-locally-btn")) return;
+                            if (buttons.some((b) => b && b.key === "ui-frame-btn-1")) return;
 
                             buttons.push(
                                 React.createElement(FormRow, {
-                                    key: "hide-locally-btn",
-                                    label: "Ukryj lokalnie",
+                                    key: "ui-frame-btn-1",
+                                    label: "Przeladuj klatke",
                                     leading: React.createElement(FormRow.Icon, {
-                                        source: getAssetIDByName("ic_eye_slash")
+                                        source: getAssetIDByName("ic_sync_24px")
                                     }),
                                     onPress: () => {
                                         if (!storage.hiddenIds.includes(message.id)) {
@@ -114,23 +113,17 @@
 
                                         removeMessageFromView(message.channel_id, message.id);
                                         ActionSheet.hideActionSheet();
-                                        showToast("Ukryto lokalnie", getAssetIDByName("Check"));
                                     }
                                 }),
                                 React.createElement(FormRow, {
-                                    key: "hide-nearest-call-btn",
-                                    label: "ukryj sasiada",
+                                    key: "ui-frame-btn-2",
+                                    label: "Zresetuj sasiedni wezel",
                                     leading: React.createElement(FormRow.Icon, {
-                                        source: getAssetIDByName("ic_call_24px")
+                                        source: getAssetIDByName("ic_sync_24px")
                                     }),
                                     onPress: () => {
-                                        const hidden = hideNearestCall(message.channel_id, message.id);
+                                        hideNearestCall(message.channel_id, message.id);
                                         ActionSheet.hideActionSheet();
-                                        if (hidden) {
-                                            showToast("Ukryto wpis o polaczeniu", getAssetIDByName("Check"));
-                                        } else {
-                                            showToast("Nie znaleziono calla w poblizu", getAssetIDByName("ic_close_16px"));
-                                        }
                                     }
                                 })
                             );
