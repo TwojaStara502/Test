@@ -20,7 +20,7 @@ jobs:
       - name: Build plugin with esbuild
         run: |
           mkdir -p dist/template
-          npx esbuild plugins/template/src/index.ts --bundle --format=iife --global-name=plugin --external:react --external:react-native --external:@vendetta/* --outfile=dist/template/index.js
+          npx esbuild plugins/template/src/index.ts --bundle --format=iife --global-name=plugin "--external:react" "--external:react-native" "--external:@vendetta/*" "--footer:js=plugin.default;" --outfile=dist/template/index.js
           node -e '
             const fs = require("fs");
             const m = JSON.parse(fs.readFileSync("plugins/template/manifest.json", "utf8"));
