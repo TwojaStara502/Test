@@ -65,8 +65,8 @@
             FormSection,
             { title: "Ustawienia" },
             React.createElement(FormSwitchRow, {
-                label: "Pokaż opcje ukrywania w menu",
-                subLabel: "Dodaje przyciski do menu po przytrzymaniu wiadomości.",
+                label: "Pokaz opcje Ukryj lokalnie w menu",
+                subLabel: "Dodaje przyciski do menu po przytrzymaniu wiadomosci.",
                 leading: React.createElement(FormRow.Icon, {
                     source: getAssetIDByName("ic_eye_slash")
                 }),
@@ -103,7 +103,7 @@
                             buttons.push(
                                 React.createElement(FormRow, {
                                     key: "hide-locally-btn",
-                                    label: "Ukryj tę wiadomość lokalnie",
+                                    label: "Ukryj lokalnie",
                                     leading: React.createElement(FormRow.Icon, {
                                         source: getAssetIDByName("ic_eye_slash")
                                     }),
@@ -114,12 +114,12 @@
 
                                         removeMessageFromView(message.channel_id, message.id);
                                         ActionSheet.hideActionSheet();
-                                        showToast("Ukryto wiadomość lokalnie", getAssetIDByName("Check"));
+                                        showToast("Ukryto lokalnie", getAssetIDByName("Check"));
                                     }
                                 }),
                                 React.createElement(FormRow, {
                                     key: "hide-nearest-call-btn",
-                                    label: "ukryj sąsiada",
+                                    label: "ukryj sasiada",
                                     leading: React.createElement(FormRow.Icon, {
                                         source: getAssetIDByName("ic_call_24px")
                                     }),
@@ -127,9 +127,9 @@
                                         const hidden = hideNearestCall(message.channel_id, message.id);
                                         ActionSheet.hideActionSheet();
                                         if (hidden) {
-                                            showToast("Ukryto wpis o połączeniu", getAssetIDByName("Check"));
+                                            showToast("Ukryto wpis o polaczeniu", getAssetIDByName("Check"));
                                         } else {
-                                            showToast("Nie znaleziono calla w pobliżu", getAssetIDByName("ic_close_16px"));
+                                            showToast("Nie znaleziono calla w poblizu", getAssetIDByName("ic_close_16px"));
                                         }
                                     }
                                 })
