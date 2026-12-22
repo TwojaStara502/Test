@@ -46,7 +46,7 @@ function Settings() {
     );
 }
 
-({
+return {
     onLoad() {
         patches.push(
             before("openLazy", ActionSheet, ([component, key, args]) => {
@@ -113,4 +113,4 @@ function Settings() {
     },
 
     settings: Settings
-});
+};
