@@ -9,8 +9,8 @@ import { showToast } from "@vendetta/ui/toasts";
 
 const { FormRow, FormSwitchRow, FormSection } = Forms as any;
 
-(storage as any).hiddenIds ??= [];
-(storage as any).showMenuOption ??= false;
+if (!(storage as any).hiddenIds) (storage as any).hiddenIds = [];
+if (typeof (storage as any).showMenuOption !== "boolean") (storage as any).showMenuOption = false;
 
 const FluxDispatcher = findByProps("dispatch", "subscribe");
 const ActionSheet = findByProps("openLazy", "hideActionSheet");
@@ -33,8 +33,8 @@ function Settings() {
         FormSection,
         { title: "Ustawienia" },
         React.createElement(FormSwitchRow, {
-            label: "Pokaż opcję „Ukryj lokalnie” w menu",
-            subLabel: "Dodaje przycisk do menu po przytrzymaniu wiadomości lub wpisu o połączeniu.",
+            label: "Pokaz opcje Ukryj lokalnie w menu",
+            subLabel: "Dodaje przycisk do menu po przytrzymaniu wiadomosci lub wpisu o polaczeniu.",
             leading: React.createElement(FormRow.Icon, {
                 source: getAssetIDByName("ic_eye_slash")
             }),
@@ -63,7 +63,7 @@ export default {
                         const buttons = res?.props?.children?.props?.children?.props?.children;
                         if (!Array.isArray(buttons)) return;
 
-                        if (buttons.some((b: any) => b?.key === "hide-locally-btn")) return;
+                        if (buttons.some((b: any) => b && b.key === "hide-locally-btn")) return;
 
                         buttons.push(
                             React.createElement(FormRow, {
