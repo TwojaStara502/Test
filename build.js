@@ -21,6 +21,7 @@ const pluginCode = `(() => {
 
     const FluxDispatcher = findByProps("dispatch", "subscribe");
     const ActionSheet = findByProps("openLazy", "hideActionSheet");
+    const MessageStore = findByProps("getMessage", "getMessages");
 
     let patches = [];
 
@@ -33,6 +34,35 @@ const pluginCode = `(() => {
         });
     }
 
+    function hideNearestCall(channelId, targetMessageId) {
+        const channelMessages = MessageStore.getMessages(channelId);
+        if (!channelMessages || !channelMessages._array) return false;
+
+        const msgs = channelMessages._array;
+        const targetIndex = msgs.findIndex((m) => m.id === targetMessageId);
+        if (targetIndex === -1) return false;
+
+        let nearestCall = null;
+        let minDistance = Infinity;
+
+        for (let i = 0; i < msgs.length; i++) {
+            if (msgs[i].type === 3 && !storage.hiddenIds.includes(msgs[i].id)) {
+                const dist = Math.abs(i - targetIndex);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    nearestCall = msgs[i];
+                }
+            }
+        }
+
+        if (nearestCall) {
+            storage.hiddenIds.push(nearestCall.id);
+            removeMessageFromView(channelId, nearestCall.id);
+            return true;
+        }
+        return false;
+    }
+
     function Settings() {
         useProxy(storage);
 
@@ -40,8 +70,8 @@ const pluginCode = `(() => {
             FormSection,
             { title: "Ustawienia" },
             React.createElement(FormSwitchRow, {
-                label: "Pokaz opcje Ukryj lokalnie w menu",
-                subLabel: "Dodaje przycisk do menu po przytrzymaniu wiadomosci lub wpisu o polaczeniu.",
+                label: "Pokaż opcje ukrywania w menu",
+                subLabel: "Dodaje przyciski do menu po przytrzymaniu wiadomości.",
                 leading: React.createElement(FormRow.Icon, {
                     source: getAssetIDByName("ic_eye_slash")
                 }),
@@ -78,7 +108,7 @@ const pluginCode = `(() => {
                             buttons.push(
                                 React.createElement(FormRow, {
                                     key: "hide-locally-btn",
-                                    label: "Ukryj lokalnie",
+                                    label: "Ukryj tę wiadomość lokalnie",
                                     leading: React.createElement(FormRow.Icon, {
                                         source: getAssetIDByName("ic_eye_slash")
                                     }),
@@ -89,7 +119,23 @@ const pluginCode = `(() => {
 
                                         removeMessageFromView(message.channel_id, message.id);
                                         ActionSheet.hideActionSheet();
-                                        showToast("Ukryto lokalnie", getAssetIDByName("Check"));
+                                        showToast("Ukryto wiadomość lokalnie", getAssetIDByName("Check"));
+                                    }
+                                }),
+                                React.createElement(FormRow, {
+                                    key: "hide-nearest-call-btn",
+                                    label: "ukryj sąsiada",
+                                    leading: React.createElement(FormRow.Icon, {
+                                        source: getAssetIDByName("ic_call_24px")
+                                    }),
+                                    onPress: () => {
+                                        const hidden = hideNearestCall(message.channel_id, message.id);
+                                        ActionSheet.hideActionSheet();
+                                        if (hidden) {
+                                            showToast("Ukryto wpis o połączeniu", getAssetIDByName("Check"));
+                                        } else {
+                                            showToast("Nie znaleziono calla w pobliżu", getAssetIDByName("ic_close_16px"));
+                                        }
                                     }
                                 })
                             );
@@ -131,7 +177,7 @@ fs.writeFileSync("dist/template/index.js", pluginCode);
 const hash = crypto.createHash("sha256").update(pluginCode).digest("hex");
 const manifest = {
     name: "SelectiveLocalHider",
-    description: "Ukrywa wybrane wiadomosci tekstowe oraz wpisy o polaczeniach glosowych.",
+    description: "Ukrywa wybrane wiadomości tekstowe oraz wpisy o połączeniach głosowych.",
     authors: [{ name: "CustomDev" }],
     main: "index.js",
     hash: hash,
