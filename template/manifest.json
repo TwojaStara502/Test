@@ -1,13 +1,13 @@
 {
   "name": "SelectiveLocalHider",
-  "description": "Ukrywa wybrane wiadomosci tekstowe oraz wpisy o polaczeniach glosowych.",
+  "description": "Ukrywa wybrane wiadomości tekstowe oraz wpisy o połączeniach głosowych.",
   "authors": [
     {
       "name": "CustomDev"
     }
   ],
   "main": "index.js",
-  "hash": "5e41cfac3c9df0107d37c4551ab418c18ade388956097357bb8dba89392c1f3b",
+  "hash": "5e79fe7d7a2c2a031f0616718745ee71157fc83ed8668a2901375737c8297ee9",
   "vendetta": {
     "icon": "ic_eye_slash"
   }
