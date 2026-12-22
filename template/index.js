@@ -7,6 +7,7 @@
     const { getAssetIDByName } = vendetta.ui.assets;
     const { Forms } = vendetta.ui.components;
     const { showToast } = vendetta.ui.toasts;
+    const { findInReactTree } = vendetta.utils;
 
     const { FormRow, FormSwitchRow, FormSection } = Forms;
 
@@ -61,9 +62,12 @@
                             const message = args?.message;
                             if (!message) return;
 
-                            const buttons = res?.props?.children?.props?.children?.props?.children;
-                            if (!Array.isArray(buttons)) return;
+                            const buttons = findInReactTree(
+                                res,
+                                (x) => Array.isArray(x) && x.some((b) => b?.props?.label || b?.props?.onPress)
+                            );
 
+                            if (!Array.isArray(buttons)) return;
                             if (buttons.some((b) => b && b.key === "hide-locally-btn")) return;
 
                             buttons.push(
